@@ -22,7 +22,7 @@ OmniReview is an AI agent skill that runs a full academic literature-review pipe
 **Key features**
 
 - **16 review types covered** — systematic review, scoping review, umbrella review, meta-analysis framework, qualitative evidence synthesis (QES), realist review, narrative review, and more. Types are auto-routed by decision tree; multiple types can run in parallel on one search.
-- **Four academic APIs out of the box** — OpenAlex, Semantic Scholar, Crossref, and DeepXiv (arXiv/preprint supplement). No API keys required for the main pipeline.
+- **Four academic APIs out of the box** — OpenAlex, Semantic Scholar, Crossref, and DeepXiv (arXiv/preprint supplement). No keys needed to start (OpenAlex works keyless on a shared daily budget; a free 1-minute key gives you 10× the quota — see `references/data-sources.md`).
 - **Reporting-guideline audit with scores** — complete item banks for PRISMA 2020, PRISMA-ScR, SANRA, and ENTREQ; every item is judged (Reported / Partial / Missing) with quoted evidence from your draft. Ten more guidelines (MOOSE, AMSTAR-2, RAMESES, MMAT…) ship as stubs ready to extend.
 - **Fully traceable** — search strings archived, raw hits saved per query, screening decisions carry confidence labels, autonomous-mode decisions logged in real time. Survives reviewer scrutiny.
 - **Two control modes** — gate-by-gate confirmation (C0–C6) for submission-grade reviews, or fully autonomous mode with a conservative inclusion policy.
@@ -73,7 +73,7 @@ OmniReview 是一个 AI Agent 技能，端到端执行学术综述全流程：**
 **核心特性**
 
 - **16 种综述类型全覆盖**：系统综述、范围综述、伞状综述、元分析框架、定性证据综合（QES）、现实主义综述、叙述性综述等，按决策树自动路由，支持多类型共享同一检索结果并行产出
-- **四大学术库开箱即用**：OpenAlex、Semantic Scholar、Crossref、DeepXiv（arXiv/预印本补充），主干流程零 API key
+- **四大学术库开箱即用**：OpenAlex、Semantic Scholar、Crossref、DeepXiv（arXiv/预印本补充），开箱零 key 可用（OpenAlex 无 key 走共享日额度，免费注册 1 分钟 key 额度×10，见 `references/data-sources.md`）
 - **权威规范审计评分**：内置 PRISMA 2020 / PRISMA-ScR / SANRA / ENTREQ 完整条目库，逐条引用稿文原句判定 Reported / Partial / Missing；MOOSE、AMSTAR-2、RAMESES、MMAT 等 10 个规范以桩形式内置、随时可扩展
 - **全程可追溯**：检索式留档、原始检索逐次落盘、筛选裁决带置信度、托管模式决策实时记日志——经得起审稿人追问
 - **双模式可控**：投稿级综述走 C0–C6 逐关确认；日常调研可全自动托管（保守纳入策略 + 事后审计）

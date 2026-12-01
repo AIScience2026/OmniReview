@@ -33,6 +33,7 @@
 import argparse
 import csv
 import json
+import os
 import sys
 import time
 import urllib.parse
@@ -42,7 +43,34 @@ from datetime import datetime, timezone
 FIELDS = ["doi", "title", "authors", "year", "venue", "type", "cited_by",
           "abstract", "oa_url", "source", "query", "retrieved_at"]
 API = "https://api.openalex.org/works"
+API_KEYS_URL = "https://api.openalex.org/api-keys"
 MAX_SAFE = 10000  # fetch-all 模式下单库硬上限，防止粗放 query 失控
+
+# OPENALEX_API_KEY 探测（对齐 S2/DeepXiv 的既有模式：环境变量 → Windows 注册表兜底）。
+# 2026 年起 OpenAlex 改为按请求计费：无 key 走 IP 共享 $0.10/天（约 100 次检索），
+# 有 key 自享 $1/天。注册：POST https://api.openalex.org/api-keys 传邮箱，邮件点击激活。
+KEY_NAMES = ["OPENALEX_API_KEY", "openalex_api_key"]
+
+
+def load_api_key():
+    for name in KEY_NAMES:
+        val = os.environ.get(name, "").strip()
+        if val:
+            return val
+    if sys.platform == "win32":
+        try:
+            import winreg
+            k = winreg.OpenKey(winreg.HKEY_CURRENT_USER, "Environment")
+            for name in KEY_NAMES:
+                try:
+                    val, _ = winreg.QueryValueEx(k, name)
+                    if str(val).strip():
+                        return str(val).strip()
+                except OSError:
+                    continue
+        except OSError:
+            pass
+    return None
 
 
 def rebuild_abstract(inv_idx):
@@ -59,6 +87,9 @@ def rebuild_abstract(inv_idx):
 
 def parse_authors(authorships):
     return "; ".join(a.get("author", {}).get("display_name", "") for a in authorships or [])
+
+
+API_KEY = load_api_key()  # 可为 None；None 时走 IP 共享免费额度（429 高发）
 
 
 def fetch(url, retries=4):
@@ -118,9 +149,17 @@ def main():
 
     eff_limit = MAX_SAFE if ARGS.limit == 0 else ARGS.limit
     rows, cursor, total_available = [], "*", None
+    if API_KEY:
+        print("[info] OpenAlex API key: 已加载（自享 $1/天额度）")
+    else:
+        print(f"[info] OpenAlex API key: 未配置——走 IP 共享 $0.10/天免费额度（429 高发）。"
+              f"建议注册：POST {API_KEYS_URL} 传邮箱，邮件点击激活，约 1 分钟；"
+              f"然后设置环境变量 OPENALEX_API_KEY（Windows 可 setx /registry 兜底）。不阻塞流程。")
     while len(rows) < eff_limit:
         params = {"per-page": min(100, eff_limit - len(rows)),
                   "cursor": cursor, "mailto": ARGS.email}
+        if API_KEY:
+            params["api_key"] = API_KEY  # OpenAlex 官方鉴权方式：query 参数
         if search_param:
             params["search"] = search_param
         if filters:

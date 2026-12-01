@@ -9,7 +9,7 @@
 
 用法:
   python download.py --included _working/screening/included.csv \
-      --merged _working/merged/merged_dedup.csv --out _working/pdfs/ --email you@example.com
+      --merged _working/merged/merged_dedup.csv --out _working/pdfs/ --email you@university.edu
 
 产出: pdfs/{FirstAuthor}_{Year}_{TitleShort}_{DOItail}.pdf
       pdfs/unavailable.csv  下载失败清单（供人工走 ILL/机构通道）
@@ -127,9 +127,19 @@ def main():
     p.add_argument("--included", required=True, help="筛选后的 included.csv")
     p.add_argument("--merged", required=True, help="merged_dedup.csv（取 oa_url）")
     p.add_argument("--out", default="pdfs/")
-    p.add_argument("--email", default="omnireview@example.com")
+    p.add_argument("--email", default=None,
+                   help="Unpaywall/ polite pool 必须用真实邮箱（example.com 会被 422 拒绝）。"
+                        "默认读环境变量 OMNIREVIEW_EMAIL；都没有则报错退出（不静默降级）")
     p.add_argument("--delay", type=float, default=3.0, help="请求间隔秒")
     args = p.parse_args()
+
+    # 邮箱解析：--email > 环境变量 OMNIREVIEW_EMAIL > 报错退出。
+    # Unpaywall 实测拒绝 example.com（HTTP 422「请用自己的邮箱」），静默降级只会让
+    # OA 兜底链路无声失效，因此这里宁可硬失败。
+    email = args.email or os.environ.get("OMNIREVIEW_EMAIL", "").strip()
+    if not email or "example.com" in email.lower():
+        p.error("需要真实邮箱：传 --email you@university.edu，或设置环境变量 OMNIREVIEW_EMAIL。"
+                "Unpaywall 拒绝 example.com 类占位邮箱（HTTP 422），OA 兜底链路依赖它。")
 
     os.makedirs(args.out, exist_ok=True)
     oa_index = {}
@@ -158,8 +168,8 @@ def main():
             print(f"[{i}/{len(included)}] ok (外部工具): {os.path.basename(dest)}")
             time.sleep(args.delay)
             continue
-        url = try_arxiv(doi) or try_oa_url(oa_index.get(doi, {})) or try_unpaywall(doi, args.email)
-        if url and download(url, dest, args.email):
+        url = try_arxiv(doi) or try_oa_url(oa_index.get(doi, {})) or try_unpaywall(doi, email)
+        if url and download(url, dest, email):
             ok += 1
             print(f"[{i}/{len(included)}] ok (OA兜底): {os.path.basename(dest)}")
         else:
