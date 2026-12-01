@@ -6,7 +6,7 @@ description: 全类型学术综述工作流技能。当用户要做文献综述�
 description_zh: 把你的 AI 变成一支综述团队：将粗略研究想法打磨成可证伪的问题，自动检索 OpenAlex、Semantic Scholar、Crossref、DeepXiv 四大学术库，逐篇筛选去重，覆盖系统综述、范围综述、元分析等 16 种综述类型，成稿后按 PRISMA/JBI/ENTREQ/SANRA 权威清单逐条审计评分。每个决策留档可溯，经得起审稿人追问。重要综述逐关确认，日常调研全自动托管。
 description_en: All-type literature review workbench with question refinement, multi-source search (OpenAlex/Semantic Scholar/Crossref/DeepXiv), tiered reading and download, review-type routing (16 types), and checklist-based auditing, in assisted or autonomous mode.
 category: research
-version: 1.3.1
+version: 1.3.2
 author: boss
 agent_created: true
 ---
@@ -186,19 +186,19 @@ python scripts/download.py --included _working/screening/included.csv --merged _
     ├── merged/merged_dedup.csv                       # 归并去重
     ├── screening/{included,excluded}.csv             # 筛选结果+排除原因（included.csv 是最终文献集）
     ├── pdfs/{FirstAuthor}_{Year}_{TitleShort}_{DOItail}.pdf
-    ├── protocol-{type}.md                            # 综述方案（投稿/注册用）
+    ├── protocol-scoping.md                           # 综述方案（按类型命名，投稿/注册用）
     ├── audit.md + audit_judgments.json               # 清单审计
     ├── review-state.md                               # 阶段机 + 关卡记录
     └── decision-log.md                               # 模式2 决策日志（模式1 也记录重大判断）
 ```
 
 - L0 车道的脉络扫描报告同样落根目录，命名 `{主题}脉络扫描报告.md`，与全流程的 `文献检索报告.md` 角色不同、不混用
-- 禁止再把交付物放进 `reports/{type}/` 之类的深层目录（历史教训：最重要的东西埋得最深，主次不分）
+- 禁止再把交付物放进 `reports/scoping/` 之类的深层目录（历史教训：最重要的东西埋得最深，主次不分；`reports/scoping/` 仅为反例）
 - "charting" 只是 JBI 对数据提取阶段的行话，**落盘文件名一律用 `文献汇总表.csv`**，不再用 charting.csv
 
 ## 8. 环节4：框架化综合
 
-按所选类型加载对应框架卡执行（如 scoping：JBI 六阶段 PCC→三步检索→双人筛选→结构化提取→证据地图；systematic：PICO→PRISMA 流程→质量评价→综合）。数据提取表经预试验校准（C4 关卡），**最终落盘为项目根目录 `文献汇总表.csv`**（这是给用户看的主数据表，字段命名须可读，不得用 charting 等术语黑话命名）。成稿用 `templates/report/{type}.md` 骨架，方案用 `templates/protocol/{type}.md`，方案落 `_working/protocol-{type}.md`。Methods 部分必须包含 AI 参与披露段落（模板已内置占位）。
+按所选类型加载对应框架卡执行（如 scoping：JBI 六阶段 PCC→三步检索→双人筛选→结构化提取→证据地图；systematic：PICO→PRISMA 流程→质量评价→综合）。数据提取表经预试验校准（C4 关卡），**最终落盘为项目根目录 `文献汇总表.csv`**（这是给用户看的主数据表，字段命名须可读，不得用 charting 等术语黑话命名）。成稿骨架取 `templates/report/` 下对应文件（`scoping.md`、`systematic.md`、`narrative.md`）；方案骨架取 `templates/protocol/` 下对应文件（`scoping.md`、`generic.md`）。生成的方案按类型命名落在 `_working/` 下（如 `protocol-scoping.md`）。Methods 部分必须包含 AI 参与披露段落（模板已内置占位）。
 
 ## 9. 环节5：清单审计评分
 
@@ -207,7 +207,7 @@ python scripts/audit_checklist.py --list
 python scripts/audit_checklist.py --checklist prisma-scr --scaffold --out _working/audit.md
 ```
 
-审计引擎按 `references/checklist-*.json` 注册表驱动：逐条目在稿文中定位证据（引用原文句）→ 判定 Reported / Partial / Missing → 给出优先级修复建议 → 汇总评分表。判定由 AI 依据稿文做出，脚本负责登记表与一致性检查。特殊处理：umbrella 追加 AMSTAR-2 评纳入的系统性综述；mixed methods 追加 MMAT；无形式化清单的类型用 SANRA 适配版并显式标注 "adapted"。多类型产出时输出合并审计报告。
+审计引擎按 `references/checklists/` 下的 JSON 注册表驱动：逐条目在稿文中定位证据（引用原文句）→ 判定 Reported / Partial / Missing → 给出优先级修复建议 → 汇总评分表。判定由 AI 依据稿文做出，脚本负责登记表与一致性检查。特殊处理：umbrella 追加 AMSTAR-2 评纳入的系统性综述；mixed methods 追加 MMAT；无形式化清单的类型用 SANRA 适配版并显式标注 "adapted"。多类型产出时输出合并审计报告。
 
 ## 10. 交付物（全部在项目根目录）
 
