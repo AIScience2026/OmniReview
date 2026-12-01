@@ -6,7 +6,7 @@ description: 全类型学术综述工作流技能。当用户要做文献综述�
 description_zh: 把你的 AI 变成一支综述团队：将粗略研究想法打磨成可证伪的问题，自动检索 OpenAlex、Semantic Scholar、Crossref、DeepXiv 四大学术库，逐篇筛选去重，覆盖系统综述、范围综述、元分析等 16 种综述类型，成稿后按 PRISMA/JBI/ENTREQ/SANRA 权威清单逐条审计评分。每个决策留档可溯，经得起审稿人追问。重要综述逐关确认，日常调研全自动托管。
 description_en: All-type literature review workbench with question refinement, multi-source search (OpenAlex/Semantic Scholar/Crossref/DeepXiv), tiered reading and download, review-type routing (16 types), and checklist-based auditing, in assisted or autonomous mode.
 category: research
-version: 1.3.2
+version: 1.3.3
 author: boss
 agent_created: true
 ---
@@ -84,7 +84,7 @@ L0 仍是本技能的正式流程，同样禁止跳过以下步骤（简但不�
 
 ## 4. 环节1：类型路由
 
-加载 `references/type-registry.md`，按决策树推荐类型：研究目的（画地图/答问题/合并效应量/解释机制）→ 证据形态（定量/定性/混合）→ 时间与团队约束 → 推荐。用户可单选指定，也可**多选**（如 scoping + 描述性统计地图，或 systematic + meta-analysis）；多选时共享环节2 的检索结果，各类型分别综合，最终输出多报告页签的单一 HTML + 多清单合并审计。类型对应的框架卡在 `references/framework/`，报告规范在 `references/checklists/`。
+加载 `references/type-registry.md`，按决策树推荐类型：研究目的（画地图/答问题/合并效应量/解释机制）→ 证据形态（定量/定性/混合）→ 时间与团队约束 → 推荐。用户可单选指定，也可**多选**（如 scoping + 描述性统计地图，或 systematic + meta-analysis）；多选时共享环节2 的检索结果，各类型分别综合，最终输出多报告页签的单一 HTML + 多清单合并审计。类型对应的框架卡见 `references/framework-scoping-jbi.md` 等 `framework-` 前缀文件，报告规范清单见 `references/checklist-prisma-scr.json` 等 `checklist-` 前缀文件。
 
 ## 5. 环节2：多源检索与存储
 
@@ -198,7 +198,7 @@ python scripts/download.py --included _working/screening/included.csv --merged _
 
 ## 8. 环节4：框架化综合
 
-按所选类型加载对应框架卡执行（如 scoping：JBI 六阶段 PCC→三步检索→双人筛选→结构化提取→证据地图；systematic：PICO→PRISMA 流程→质量评价→综合）。数据提取表经预试验校准（C4 关卡），**最终落盘为项目根目录 `文献汇总表.csv`**（这是给用户看的主数据表，字段命名须可读，不得用 charting 等术语黑话命名）。成稿骨架取 `templates/report/` 下对应文件（`scoping.md`、`systematic.md`、`narrative.md`）；方案骨架取 `templates/protocol/` 下对应文件（`scoping.md`、`generic.md`）。生成的方案按类型命名落在 `_working/` 下（如 `protocol-scoping.md`）。Methods 部分必须包含 AI 参与披露段落（模板已内置占位）。
+按所选类型加载对应框架卡执行（如 scoping：JBI 六阶段 PCC→三步检索→双人筛选→结构化提取→证据地图；systematic：PICO→PRISMA 流程→质量评价→综合）。数据提取表经预试验校准（C4 关卡），**最终落盘为项目根目录 `文献汇总表.csv`**（这是给用户看的主数据表，字段命名须可读，不得用 charting 等术语黑话命名）。成稿骨架取 `templates/report-scoping.md`、`templates/report-systematic.md`、`templates/report-narrative.md`；方案骨架取 `templates/protocol-scoping.md`、`templates/protocol-generic.md`。生成的方案按类型命名落在 `_working/` 下（如 `protocol-scoping.md`）。Methods 部分必须包含 AI 参与披露段落（模板已内置占位）。
 
 ## 9. 环节5：清单审计评分
 
@@ -207,7 +207,7 @@ python scripts/audit_checklist.py --list
 python scripts/audit_checklist.py --checklist prisma-scr --scaffold --out _working/audit.md
 ```
 
-审计引擎按 `references/checklists/` 下的 JSON 注册表驱动：逐条目在稿文中定位证据（引用原文句）→ 判定 Reported / Partial / Missing → 给出优先级修复建议 → 汇总评分表。判定由 AI 依据稿文做出，脚本负责登记表与一致性检查。特殊处理：umbrella 追加 AMSTAR-2 评纳入的系统性综述；mixed methods 追加 MMAT；无形式化清单的类型用 SANRA 适配版并显式标注 "adapted"。多类型产出时输出合并审计报告。
+审计引擎按 `references/` 目录下 `checklist-` 前缀的 JSON 注册表驱动：逐条目在稿文中定位证据（引用原文句）→ 判定 Reported / Partial / Missing → 给出优先级修复建议 → 汇总评分表。判定由 AI 依据稿文做出，脚本负责登记表与一致性检查。特殊处理：umbrella 追加 AMSTAR-2 评纳入的系统性综述；mixed methods 追加 MMAT；无形式化清单的类型用 SANRA 适配版并显式标注 "adapted"。多类型产出时输出合并审计报告。
 
 ## 10. 交付物（全部在项目根目录）
 

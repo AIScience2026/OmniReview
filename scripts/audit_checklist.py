@@ -20,7 +20,7 @@ import sys
 from datetime import datetime
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-CHECKLIST_DIR = os.path.normpath(os.path.join(HERE, "..", "references", "checklists"))
+CHECKLIST_DIR = os.path.normpath(os.path.join(HERE, "..", "references"))
 VALID = ("Reported", "Partial", "Missing", "N/A")
 
 

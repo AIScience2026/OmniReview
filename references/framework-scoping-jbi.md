@@ -29,6 +29,6 @@
 - 邀请实践者/政策者/患者验证发现、补充遗漏；时间不允许时在 Limitations 中说明未执行及影响
 
 ## 模板与产出
-- 方案：`templates/protocol/scoping.md`（字段对齐 JBI protocol template）
-- 成稿：`templates/report/scoping.md`，PRISMA-ScR 22 条目审计
+- 方案：`templates/protocol-scoping.md`（字段对齐 JBI protocol template）
+- 成稿：`templates/report-scoping.md`，PRISMA-ScR 22 条目审计
 - 发表参照：JBI Evidence Synthesis 期刊已发表同类综述
